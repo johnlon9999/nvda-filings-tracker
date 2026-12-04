@@ -18,6 +18,13 @@ import sys
 from datetime import datetime, timezone
 
 TYPE_RE = re.compile(r"\b(purchase|sale|exchange)\b", re.I)
+# OGE 的 PDF 有字型嵌入問題，部分頁的 "purchase" 會被抽成 "IPUrchaSO" 這類亂碼，
+# 所以先用精確匹配，失敗再靠字根猜。
+TYPE_FUZZY = (
+    (re.compile(r"purch|urchas|purc", re.I), "purchase"),
+    (re.compile(r"\bsal|\bsel[ae]|sal[eo]\b", re.I), "sale"),
+    (re.compile(r"exchan|xchang", re.I), "exchange"),
+)
 DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 SEQ_RE = re.compile(r"^[\s|]*(\d{1,6})\b")
 AMOUNT_TOKEN_RE = re.compile(r"\$\s*([0-9][0-9, \u00a0]*)")
@@ -58,13 +65,25 @@ def parse_amount(text: str):
     return vals[0], vals[1]
 
 
+def detect_type(line: str, dm=None):
+    tm = TYPE_RE.search(line)
+    if tm:
+        return tm.group(1).lower()
+    # 只在日期前的 40 字元內找字根，避免描述文字（如 SALESFORCE）誤判
+    window = line[max(0, dm.start() - 40) : dm.start()] if dm else line
+    for pattern, name in TYPE_FUZZY:
+        if pattern.search(window):
+            return name
+    return None
+
+
 def _try_row(line: str, source: str):
     ticker = match_target(line)
     if not ticker:
         return None, "非目標標的"
-    tm = TYPE_RE.search(line)
     dm = DATE_RE.search(line)
-    if not tm or not dm:
+    ttype = detect_type(line, dm)
+    if not ttype or not dm:
         return None, "缺 type 或 date"
     month, day, year = (int(dm.group(i)) for i in (1, 2, 3))
     low_amt, high_amt = parse_amount(line)
@@ -73,7 +92,7 @@ def _try_row(line: str, source: str):
         {
             "ticker": ticker,
             "date": f"{year:04d}-{month:02d}-{day:02d}",
-            "type": tm.group(1).lower(),
+            "type": ttype,
             "seq": int(seq.group(1)) if seq else None,
             "amount_low": low_amt,
             "amount_high": high_amt,

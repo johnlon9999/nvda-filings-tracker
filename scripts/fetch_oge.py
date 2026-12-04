@@ -86,6 +86,9 @@ def main():
                 print(f"[warn] 跳過 {url}：{exc}", file=sys.stderr)
                 continue
             diag = []
+            print(f"[info] {url.rsplit('/', 1)[-1]} 文字量 {len(text):,} 字元", file=sys.stderr)
+            if len(text) < 500:
+                print("[warn] 文字量過低，可能是掃描影像 PDF（無文字層），需人工或 OCR", file=sys.stderr)
             got = parse_text(text, source=url.rsplit("/", 1)[-1], diag=diag)
             print(f"[ok] {url.rsplit('/', 1)[-1]} → {len(got)} 筆 NVDA", file=sys.stderr)
             for d in diag[:20]:
