@@ -157,6 +157,31 @@
   </section>
 
   <section class="panel p-4 sm:p-5 mb-6">
+    <div class="flex items-baseline justify-between mb-2 gap-3">
+      <h3 class="text-sm font-semibold">一手申報逐筆（自動抓取）</h3>
+      <span class="mono text-[10px]" style="color:var(--dim)" id="filings-stamp">—</span>
+    </div>
+    <p class="text-[12px] mb-3" style="color:var(--dim)">
+      以下每一列都來自 278-T 原檔，可直接對照 PDF。掃描影像檔的月份無法自動解析，改由人工核對補登並標記。
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-[12px] mono" id="filings-table">
+        <thead>
+          <tr class="text-left" style="color:var(--dim)">
+            <th class="py-1 pr-3 font-normal">日期</th>
+            <th class="py-1 pr-3 font-normal">類型</th>
+            <th class="py-1 pr-3 font-normal">金額級距</th>
+            <th class="py-1 pr-3 font-normal">來源別</th>
+            <th class="py-1 font-normal">申報檔</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="text-[11px] mt-2" style="color:var(--dim)" id="filings-note"></div>
+  </section>
+
+  <section class="panel p-4 sm:p-5 mb-6">
     <h3 class="text-sm font-semibold mb-2">信託結構：這是爭點，不是定論</h3>
     <p class="text-[13px]" style="color:var(--dim)">
       資產掛在 Donald J. Trump Revocable Trust 名下，由第三方經理人操作，白宮稱總統未參與個別決策。
@@ -384,6 +409,47 @@ const eventMarks = {
     },
     plugins: [eventMarks]
   });
+})();
+
+(function filingsTable(){
+  const F = window.FILINGS;
+  const tbody = document.querySelector("#filings-table tbody");
+  const note = document.getElementById("filings-note");
+  const stamp = document.getElementById("filings-stamp");
+  if (!tbody) return;
+  if (!F || !F.transactions || !F.transactions.length) {
+    note.textContent = "filings.js 未載入或為空；逐筆明細暫不顯示，其餘區塊不受影響。";
+    return;
+  }
+  function money(v) { return "$" + v.toLocaleString("en-US"); }
+  function span(t) {
+    if (t.amount_low == null) return "—";
+    if (t.amount_high == null) return "Over " + money(t.amount_low);
+    return money(t.amount_low) + " – " + money(t.amount_high);
+  }
+  const rows = F.transactions.slice().sort(function (a, b) {
+    return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+  });
+  tbody.innerHTML = rows.map(function (t) {
+    const manual = t.origin === "manual";
+    const tag = manual
+      ? '<span style="color:#f0c45e">人工補登</span>'
+      : '<span style="color:#2ee6a8">自動解析</span>';
+    const src = (t.source || "").replace(/^President-Donald-J\.-Trump-Periodic-Transaction-Report-/, "").replace(/\.pdf$/, "");
+    return "<tr style=\"border-top:1px solid var(--line)\">" +
+      '<td class="py-1.5 pr-3">' + t.date + "</td>" +
+      '<td class="py-1.5 pr-3">' + (t.type === "purchase" ? "買入" : t.type === "sale" ? "賣出" : t.type) + "</td>" +
+      '<td class="py-1.5 pr-3">' + span(t) + "</td>" +
+      '<td class="py-1.5 pr-3">' + tag + "</td>" +
+      '<td class="py-1.5" style="color:var(--dim)">' + (src || "—") + "</td>" +
+      "</tr>";
+  }).join("");
+  const manual = rows.filter(function (t) { return t.origin === "manual"; }).length;
+  note.textContent = "共 " + rows.length + " 筆，其中 " + manual + " 筆為人工核對補登。"
+    + " 8 月申報檔另有 2 列因字型嵌入造成日期亂碼（8/10 買、8/26 買）尚未自動入表。";
+  if (F.generated_at) {
+    stamp.textContent = "擷取於 " + F.generated_at.slice(0, 10);
+  }
 })();
 
 (function flowChart(){

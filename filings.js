@@ -83,7 +83,7 @@ window.FILINGS = {
       "type": "sale",
       "seq": 473,
       "amount_low": 500001,
-      "amount_high": 1000000474,
+      "amount_high": 1000000,
       "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
       "raw": "473                NVIDIA CORP                                                                                                                                      sale               8171/2026               No $500 001 -"
     }

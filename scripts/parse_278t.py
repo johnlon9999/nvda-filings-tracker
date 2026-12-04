@@ -29,6 +29,9 @@ DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 SEQ_RE = re.compile(r"^[\s|]*(\d{1,6})\b")
 AMOUNT_TOKEN_RE = re.compile(r"\$\s*([0-9][0-9, \u00a0]{0,14})")
 
+# OGE 278-T 最高級距是 Over $50,000,000
+MAX_TIER = 50_000_000
+
 # 只保留我們關心的標的；要擴充直接加 key
 TARGETS = {
     "nvidia": "NVDA",
@@ -56,13 +59,23 @@ def parse_amount(text: str):
     vals = []
     for m in AMOUNT_TOKEN_RE.finditer(text):
         digits = re.sub(r"\D", "", m.group(1))
-        if digits:
-            vals.append(int(digits))
+        if not digits:
+            continue
+        v = int(digits)
+        # 表格欄位擠在一起時（例如 "1,000,000" 後面接著序號 474）會串成 10 位數，
+        # OGE 級距上限只到 50,000,000，超過就逐段砍掉尾端三位數。
+        while v > MAX_TIER and len(str(v)) > 8:
+            v //= 1000
+        if v > 0:
+            vals.append(v)
     if not vals:
         return None, None
     if len(vals) == 1:
         return vals[0], None
-    return vals[0], vals[1]
+    low, high = vals[0], vals[1]
+    if high < low:
+        low, high = high, low
+    return low, high
 
 
 def detect_type(line: str, dm=None):
