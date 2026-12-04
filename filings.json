@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T06:02:41Z",
-  "transaction_count": 6,
+  "generated_at": "2026-12-04T09:32:47Z",
+  "transaction_count": 21,
   "sources": [
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-1.pdf",
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-2.pdf",
@@ -23,6 +23,149 @@
     "https://www.whitehouse.gov/wp-content/uploads/2026/11/President-Donald-J.-Trump-Periodic-Transaction-Report-11.01.26.pdf"
   ],
   "transactions": [
+    {
+      "ticker": "NVDA",
+      "date": "2026-04-09",
+      "type": "purchase",
+      "seq": 943,
+      "amount_low": 1000001,
+      "amount_high": 5000000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p30",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-04-10",
+      "type": "purchase",
+      "seq": 946,
+      "amount_low": 15001,
+      "amount_high": 50000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p30",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-04-15",
+      "type": "purchase",
+      "seq": 941,
+      "amount_low": 100001,
+      "amount_high": 250000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p30",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-04-17",
+      "type": "sale",
+      "seq": 942,
+      "amount_low": 1000001,
+      "amount_high": 5000000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p30",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-04-27",
+      "type": "purchase",
+      "seq": 944,
+      "amount_low": 500001,
+      "amount_high": 1000000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p30",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-04-27",
+      "type": "purchase",
+      "seq": 945,
+      "amount_low": 100001,
+      "amount_high": 250000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p30",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-05-18",
+      "type": "sale",
+      "seq": 873,
+      "amount_low": 500001,
+      "amount_high": 1000000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-2.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p28",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-06-12",
+      "type": "sale",
+      "seq": 188,
+      "amount_low": 100001,
+      "amount_high": 250000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-08.12.26.pdf",
+      "raw": "188  NVIDIA CORP  sale  6/12/2026  Yes  $100,001 - $250,000",
+      "origin": "manual",
+      "verified": "pdf_p07",
+      "note": "掃描檔 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-06-15",
+      "type": "purchase",
+      "seq": 302,
+      "amount_low": 100001,
+      "amount_high": 250000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-08.12.26.pdf",
+      "raw": "302  NVIDIA CORP  purchase  6/15/2026  Yes  $100,001 - $250,000",
+      "origin": "manual",
+      "verified": "pdf_p11",
+      "note": "掃描檔 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-06-16",
+      "type": "purchase",
+      "seq": 417,
+      "amount_low": 1001,
+      "amount_high": 15000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-08.12.26.pdf",
+      "raw": "417  NVIDIA CORP  purchase  6/16/2026  Yes  $1,001 - $15,000",
+      "origin": "manual",
+      "verified": "pdf_p14",
+      "note": "掃描檔 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-06-24",
+      "type": "sale",
+      "seq": 1018,
+      "amount_low": 15001,
+      "amount_high": 50000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-08.12.26.pdf",
+      "raw": "1018  NVIDIA CORP  sale  6/24/2026  No  $15,001 - $50,000",
+      "origin": "manual",
+      "verified": "pdf_p32",
+      "note": "掃描檔 OCR 定位後目視核對"
+    },
     {
       "ticker": "NVDA",
       "date": "2026-07-17",
@@ -68,6 +211,19 @@
     },
     {
       "ticker": "NVDA",
+      "date": "2026-08-10",
+      "type": "purchase",
+      "seq": 326,
+      "amount_low": 1001,
+      "amount_high": 15000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
+      "raw": "326  NVIDIA CORP  purchase  8/10/2026  Yes  $1,001 - $15,000",
+      "origin": "manual",
+      "date_garbled": "8l10h026",
+      "verified": "pdf_p11"
+    },
+    {
+      "ticker": "NVDA",
       "date": "2026-08-17",
       "type": "purchase",
       "seq": 508,
@@ -84,10 +240,81 @@
       "amount_low": 500001,
       "amount_high": 1000000,
       "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
-      "raw": "473                NVIDIA CORP                                                                                                                                      sale               8171/2026               No $500 001 -"
+      "raw": "473                NVIDIA CORP                                                                                                                                      sale               8171/2026               No $500 001 -",
+      "date_garbled": "8171/2026",
+      "verified": "pdf_p16"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-08-26",
+      "type": "purchase",
+      "seq": 373,
+      "amount_low": 15001,
+      "amount_high": 50000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
+      "raw": "373  NVIDIA CORP  purchase  8/26/2026  No  $15,001 - $50,000",
+      "origin": "manual",
+      "date_garbled": "8126/2026",
+      "verified": "pdf_p13"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-09-02",
+      "type": "purchase",
+      "seq": 507,
+      "amount_low": 100001,
+      "amount_high": 250000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-11.01.26.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p17",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-09-09",
+      "type": "purchase",
+      "seq": 335,
+      "amount_low": 1001,
+      "amount_high": 15000,
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-11.01.26.pdf",
+      "raw": "",
+      "origin": "manual",
+      "verified": "pdf_p12",
+      "note": "掃描檔去表格線 OCR 定位後目視核對"
     }
   ],
   "monthly": [
+    {
+      "month": "2026-04",
+      "buys": 5,
+      "sells": 1,
+      "buy_low": 1715005,
+      "buy_high": 6550000,
+      "sell_low": 1000001,
+      "sell_high": 5000000,
+      "unparsed": 0
+    },
+    {
+      "month": "2026-05",
+      "buys": 0,
+      "sells": 1,
+      "buy_low": 0,
+      "buy_high": 0,
+      "sell_low": 500001,
+      "sell_high": 1000000,
+      "unparsed": 0
+    },
+    {
+      "month": "2026-06",
+      "buys": 2,
+      "sells": 2,
+      "buy_low": 101002,
+      "buy_high": 265000,
+      "sell_low": 115002,
+      "sell_high": 300000,
+      "unparsed": 0
+    },
     {
       "month": "2026-07",
       "buys": 1,
@@ -100,25 +327,40 @@
     },
     {
       "month": "2026-08",
-      "buys": 2,
+      "buys": 4,
       "sells": 1,
-      "buy_low": 750002,
-      "buy_high": 1500000,
+      "buy_low": 766004,
+      "buy_high": 1565000,
       "sell_low": 500001,
       "sell_high": 1000000,
       "unparsed": 0
-    }
-  ],
-  "unparsed_hints": [
-    {
-      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
-      "reason": "缺 type 或 date",
-      "line": "326              NVIDIACORP                                                                                                                                    purd\\aso           8l10h026                Yes $1 .001 -$15.000"
     },
     {
-      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
-      "reason": "缺 type 或 date",
-      "line": "NVIDIA CORP"
+      "month": "2026-09",
+      "buys": 2,
+      "sells": 0,
+      "buy_low": 101002,
+      "buy_high": 265000,
+      "sell_low": 0,
+      "sell_high": 0,
+      "unparsed": 0
     }
-  ]
+  ],
+  "unparsed_hints": [],
+  "scan_status": {
+    "usable": [
+      "08.12.26",
+      "09.08.26",
+      "2.26.26-1",
+      "2.26.26-2",
+      "4.20.26",
+      "05.08.26-1",
+      "05.08.26-2",
+      "0.6.25.26-1",
+      "0.6.25.26-2",
+      "11.01.26"
+    ],
+    "method": "去表格線（形態學抽線）後 OCR，再逐頁目視核對命中列",
+    "note": "10 份掃描影像檔全部完成；命中月份為 2026-04、05、06、07、08、09"
+  }
 }
