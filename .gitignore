@@ -2,4 +2,5 @@ __pycache__/
 *.pyc
 _test_*.pdf
 _sample_*.txt
-*.tmp
+*.tmp_shot_*.png
+_crop_*.png

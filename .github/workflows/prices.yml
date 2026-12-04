@@ -1,0 +1,70 @@
+name: update-prices
+
+on:
+  schedule:
+    # 美股收盤後：台北時間週二至週六 06:30（UTC 22:30，週一至週五）
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抓 NVDA 日收盤價
+        run: python scripts/fetch_prices.py --out prices.json --js prices.js
+
+      - name: 有變更才提交
+        id: commit
+        run: |
+          git config user.name "filings-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add prices.json prices.js
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: 更新股價 $(date -u +%F)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 部署到 NeoCities
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          NC_USER: ${{ secrets.NEOCITIES_USER }}
+          NC_PASS: ${{ secrets.NEOCITIES_PASS }}
+        run: |
+          if [ -z "$NC_USER" ] || [ -z "$NC_PASS" ]; then
+            echo "未設定 NEOCITIES secret，跳過"
+            exit 0
+          fi
+          curl -sS -u "$NC_USER:$NC_PASS" \
+            -F "index.html=@index.html" \
+            -F "prices.js=@prices.js" \
+            -F "filings.js=@filings.js" \
+            https://neocities.org/api/upload
+
+      - name: 失敗時開 Issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `股價更新失敗 ${new Date().toISOString().slice(0,10)}`,
+              body: 'Yahoo chart API 抓取失敗，prices.js 維持上一版（前端會顯示資料延遲）。\n\n來源非官方，格式變動是常見原因。'
+            });

@@ -27,7 +27,7 @@ TYPE_FUZZY = (
 )
 DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 SEQ_RE = re.compile(r"^[\s|]*(\d{1,6})\b")
-AMOUNT_TOKEN_RE = re.compile(r"\$\s*([0-9][0-9, \u00a0]*)")
+AMOUNT_TOKEN_RE = re.compile(r"\$\s*([0-9][0-9, \u00a0]{0,14})")
 
 # 只保留我們關心的標的；要擴充直接加 key
 TARGETS = {
