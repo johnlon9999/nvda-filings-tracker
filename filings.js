@@ -1,6 +1,6 @@
 /* 自動產生，請勿手改。來源：OGE 278-T */
 window.FILINGS = {
-  "generated_at": "2026-12-04T05:43:03Z",
+  "generated_at": "2026-12-04T05:59:40Z",
   "transaction_count": 6,
   "sources": [
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-1.pdf",
@@ -89,6 +89,16 @@ window.FILINGS = {
     }
   ],
   "monthly": [
+    {
+      "month": "2026-07",
+      "buys": 1,
+      "sells": 2,
+      "buy_low": 500001,
+      "buy_high": 1000000,
+      "sell_low": 501002,
+      "sell_high": 1015000,
+      "unparsed": 0
+    },
     {
       "month": "2026-08",
       "buys": 2,
