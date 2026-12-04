@@ -1,6 +1,6 @@
 /* 自動產生，請勿手改。來源：OGE 278-T */
 window.FILINGS = {
-  "generated_at": "2026-12-04T05:17:54Z",
+  "generated_at": "2026-12-04T05:20:40Z",
   "transaction_count": 2,
   "sources": [
     "https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/E590116FC9631E9885258E7A002DE209/$FILE/Donald-J-Trump-09.8.2026-278T.pdf",
@@ -12,8 +12,8 @@ window.FILINGS = {
       "date": "2026-07-17",
       "type": "sale",
       "seq": 122,
-      "amount_low": null,
-      "amount_high": null,
+      "amount_low": 1001,
+      "amount_high": 15000,
       "source": "Donald-J-Trump-09.8.2026-278T.pdf",
       "raw": "122              NVIDIA CORP                                                                                                                               sale                7/17/2026               No $1 001 - $15 000"
     },
@@ -22,8 +22,8 @@ window.FILINGS = {
       "date": "2026-07-17",
       "type": "sale",
       "seq": 170,
-      "amount_low": null,
-      "amount_high": null,
+      "amount_low": 500001,
+      "amount_high": 1000000,
       "source": "Donald-J-Trump-09.8.2026-278T.pdf",
       "raw": "170              Nvidia Coll>                                                                                                                             sale              7/17/2026               No $500,001 • $1 000 000"
     }
@@ -35,9 +35,16 @@ window.FILINGS = {
       "sells": 2,
       "buy_low": 0,
       "buy_high": 0,
-      "sell_low": 0,
-      "sell_high": 0,
-      "unparsed": 2
+      "sell_low": 501002,
+      "sell_high": 1015000,
+      "unparsed": 0
+    }
+  ],
+  "unparsed_hints": [
+    {
+      "source": "Donald-J-Trump-09.8.2026-278T.pdf",
+      "reason": "缺 type 或 date",
+      "line": "1000             NVIDIA CORP                                                                                                                              IPUrchaSO              7/20/2026               no $500,001 - $1,000,000"
     }
   ]
 };
