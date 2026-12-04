@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>川投顧 × NVDA｜20 個月申報脈絡與股價對照</title>
+<title>川投顧 × NVDA｜逐筆申報、月度淨流向與股價對照</title>
 <meta name="description" content="以美國政府倫理辦公室（OGE）278-T 公開申報為基礎，追蹤川普帳戶對 NVIDIA 的買賣區間、股價與政策事件對照。">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://fastly.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -65,13 +65,13 @@
     <h1 class="text-[26px] sm:text-4xl font-semibold tracking-tight leading-tight">
       川投顧 × NVIDIA
       <span class="block text-[13px] sm:text-xl font-normal mt-1.5" style="color:var(--dim)">
-        20 個月申報脈絡、月度淨流向與股價對照
+        逐筆申報、月度淨流向與股價對照
       </span>
     </h1>
     <p class="mt-3 detail max-w-3xl" style="color:var(--dim)">
-      這不是「川普精準抄底」的故事。這是一條從 2025 年 1 月延伸到 2026 年 8 月、至少 103 筆的連續交易流，
-      金額區間合計 2,700 萬–9,750 萬美元。下面每個數字都標了它是<b style="color:var(--ink)">一手申報</b>、
-      <b style="color:var(--ink)">媒體彙總</b>，還是<b style="color:var(--ink)">推算</b>。
+      這不是「川普精準抄底」的故事。媒體報導稱 2025 年 1 月起至少 103 筆交易、金額 2,700 萬–9,750 萬美元；
+      但公開 PTR 裡能逐筆核對的只有 <b style="color:var(--ink)">21 筆</b>（2026 年 4–9 月），合計 580 萬–1,796 萬美元。
+      下面每個數字都標了它是一手申報、媒體彙總，還是推算。
     </p>
   </header>
 
@@ -87,43 +87,45 @@
     </div>
   </nav>
 
-  <section class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-8">
-    <div class="panel p-4 sm:p-5 glow col-span-3 sm:col-span-1">
-      <div class="flex items-baseline justify-between gap-2">
-        <div class="text-xs" style="color:var(--dim)">NVDA 收盤</div>
-        <div class="mono text-[11px] sm:hidden" id="card-price-date-m" style="color:var(--dim)">載入中…</div>
-      </div>
+  <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-4">
+    <div class="panel p-4 sm:p-5 glow col-span-2 sm:col-span-1">
+      <div class="text-xs" style="color:var(--dim)">NVDA 收盤</div>
       <div class="flex items-baseline flex-wrap gap-x-2 mt-1">
         <div class="mono hero-num font-semibold" id="card-price">—</div>
         <div class="mono text-sm sm:text-base" id="card-chg" style="color:var(--dim)">—</div>
       </div>
-      <div class="text-[11px] mt-2 hidden sm:block" id="card-price-date" style="color:var(--dim)">載入中…</div>
+      <div class="mono text-[11px] mt-2" id="card-price-date" style="color:var(--dim)">—</div>
     </div>
 
     <div class="panel p-3 sm:p-5">
-      <div class="text-[10px] sm:text-xs leading-tight" style="color:var(--dim)">持股動態</div>
-      <div class="font-semibold mt-1 leading-tight">
-        <span class="text-[17px] sm:hidden">103 <span class="text-[11px] font-normal">筆</span></span>
-        <span class="hidden sm:inline text-2xl">103 筆 / 20 個月</span>
+      <div class="text-[10px] sm:text-xs leading-tight" style="color:var(--dim)">分析師目標價</div>
+      <div class="mono text-[21px] sm:text-2xl font-semibold mt-1 leading-none" style="color:var(--amber)">$233.58</div>
+      <div class="mono text-[11px] sm:text-xs mt-1.5" style="color:var(--jade)" id="card-upside">—</div>
+      <div class="text-[10px] sm:text-[11px] mt-1.5 leading-tight" style="color:var(--dim)">強烈買進 · 賣方彙總未核實</div>
+    </div>
+
+    <div class="panel p-3 sm:p-5">
+      <div class="text-[10px] sm:text-xs leading-tight" style="color:var(--dim)">一手申報（278-T）</div>
+      <div class="flex items-baseline gap-1 mt-1 leading-none">
+        <span class="mono text-[21px] sm:text-2xl font-semibold" style="color:var(--jade)">21</span>
+        <span class="text-[11px] font-normal" style="color:var(--dim)">筆 / 6 個月</span>
       </div>
-      <div class="mono text-[11px] sm:text-sm mt-1 whitespace-nowrap" style="color:var(--jade)">$27.0M–$97.5M</div>
-      <div class="text-[10px] sm:text-[11px] mt-1.5 sm:mt-3 leading-tight" style="color:var(--dim)">媒體彙總<span class="sm:hidden"> · 20 個月</span><span class="hidden sm:inline"> · 20 個月</span></div>
+      <div class="mono text-[11px] sm:text-sm mt-1.5 whitespace-nowrap">$5.8M–$18.0M</div>
+      <div class="text-[10px] sm:text-[11px] mt-1.5 leading-tight" style="color:var(--dim)">可逐筆對照 PDF</div>
     </div>
 
-    <div class="panel p-3 sm:p-5">
-      <div class="text-[10px] sm:text-xs leading-tight" style="color:var(--dim)">分析師共識</div>
-      <div class="text-[17px] sm:text-2xl font-semibold mt-1 leading-tight">強烈買進</div>
-      <div class="mono text-[11px] sm:text-sm mt-1" style="color:var(--amber)">$233.58</div>
-      <div class="text-[10px] sm:text-[11px] mt-1.5 sm:mt-3 leading-tight" style="color:var(--dim)">賣方彙總，未核實</div>
-    </div>
-
-    <div class="panel p-3 sm:p-5">
+    <div class="panel p-3 sm:p-5 col-span-2 sm:col-span-1">
       <div class="text-[10px] sm:text-xs leading-tight" style="color:var(--dim)">資料新鮮度</div>
       <div class="mono text-[15px] sm:text-lg font-semibold mt-1 leading-tight" id="card-fresh">—</div>
       <div class="text-[10px] sm:text-[11px] mt-1.5 leading-tight" id="card-fresh-note" style="color:var(--dim)">—</div>
       <div class="text-[10px] sm:text-[11px] mt-1.5 sm:mt-2 leading-tight hidden sm:block" style="color:var(--dim)">股價每日、申報每月 10 / 25 日</div>
     </div>
   </section>
+
+  <div class="text-[11px] leading-relaxed mb-4 sm:mb-8 px-0.5" style="color:var(--dim)">
+    <b style="color:var(--ink)">媒體彙總 · 未經核實</b>　另有報導稱 2025-01 起共 103 筆、金額 $27.0M–$97.5M、橫跨 20 個月。
+    實查 2025 年 6 份與 2026-01–03 的 278-T 原檔，其中查無 NVDA 紀錄，其餘 82 筆無法對應任何公開申報，故不併入上表。
+  </div>
 
   <section class="panel p-4 sm:p-5 mb-4 sm:mb-8">
     <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
@@ -136,17 +138,17 @@
         </ul>
       </div>
       <div class="mono shrink-0 px-4 py-2.5 sm:py-3 rounded-xl text-center"
-           style="background:rgba(46,230,168,.06);border:1px solid rgba(46,230,168,.2)">
-        <div class="text-[11px]" style="color:var(--dim)">2026 前 8 個月</div>
+           style="background:rgba(245,181,68,.06);border:1px solid rgba(245,181,68,.22)">
+        <div class="text-[11px]" style="color:var(--dim)">媒體 103 筆 − 可核實 21 筆</div>
         <div class="flex sm:block items-baseline justify-center gap-2.5 mt-0.5 sm:mt-0">
-          <div class="text-lg sm:text-xl font-semibold">38 筆</div>
-          <div class="text-[11px] sm:mt-0.5" style="color:var(--jade)">$9.4M – $28.3M</div>
+          <div class="text-lg sm:text-xl font-semibold">82 筆</div>
+          <div class="text-[11px] sm:mt-0.5" style="color:var(--amber)">查無對應原檔</div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="panel p-4 sm:p-6 mb-4 sm:mb-6">
+  <section id="s-price" class="panel p-4 sm:p-6 mb-4 sm:mb-6 scroll-mt-16">
     <div class="flex items-baseline justify-between gap-2 mb-1">
       <h2 class="text-[15px] sm:text-lg font-semibold">股價與事件時間軸</h2>
       <span class="text-[10px] sm:text-[11px] shrink-0" style="color:var(--dim)">近 6 個月</span>
@@ -157,16 +159,27 @@
       <span><span style="color:var(--jade)">■</span> 買入事件</span>
       <span><span style="color:var(--amber)">■</span> 賣出事件</span>
       <span><span style="color:var(--rose)">■</span> 政策／股價</span>
+      <span><span style="color:var(--ink)">●</span> 出手日 <span style="opacity:.6">⋯⋯</span> <span style="color:var(--ink)">○</span> 公開日</span>
     </div>
+    <p class="text-[11.5px] mt-2 leading-relaxed" style="color:var(--dim)">
+      ● 到 ○ 的那條虛線就是<b style="color:var(--ink)">公開時滯</b>：8/21 賣出、10/8 才公開；9/2 買入、11/19 才公開。
+      公開那天你才知道他做了什麼，而價格早就走完了——這是「跟單就能賺」最直接的破口。
+    </p>
   </section>
 
   <section id="s-flow" class="panel p-4 sm:p-6 mb-4 sm:mb-6 scroll-mt-16">
     <div class="flex items-baseline justify-between gap-2 mb-1">
-      <h2 class="text-[15px] sm:text-lg font-semibold">月度淨流向：連續 20 個月</h2>
+      <h2 class="text-[15px] sm:text-lg font-semibold">月度淨流向：2025-01 → 2026-11</h2>
       <span class="text-[10px] sm:text-[11px] shrink-0" style="color:var(--dim)">百萬美元</span>
     </div>
+    <div class="flex justify-end mb-1">
+      <label class="flex items-center gap-1.5 text-[11px] cursor-pointer select-none min-h-[32px]" style="color:var(--dim)">
+        <input type="checkbox" id="tglRange" checked style="width:15px;height:15px;accent-color:#2ee6a8">
+        顯示級距上下限
+      </label>
+    </div>
     <p class="text-[12px] mb-2.5" style="color:var(--dim)">
-      正值＝淨買超。細線是級距推算的上下限，實心柱是中位數。
+      正值＝淨買超。<span id="flowCapRange">細線是級距推算的上下限，實心柱是中位數。</span><span id="flowCapWarn" class="hidden" style="color:var(--amber)">已隱藏級距，柱高僅為中位數估算，實際可能落在區間內。</span>
       菱形＝該月只有年度彙總、沒有逐筆公開資料，不做估算。
     </p>
     <div class="chartbox" id="flowBox"><canvas id="chartFlow"></canvas></div>
@@ -216,9 +229,14 @@
       <h3 class="text-[13px] sm:text-sm font-semibold">一手申報逐筆</h3>
       <span class="mono text-[10px]" style="color:var(--dim)" id="filings-stamp">—</span>
     </div>
-    <p class="text-[12px] mb-3" style="color:var(--dim)">
+    <p class="text-[12px] mb-2" style="color:var(--dim)">
       每一列都來自 278-T 原檔，可直接對照 PDF。掃描影像檔的月份無法自動解析，改由人工核對補登並標記。
     </p>
+    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] mb-3" style="color:var(--dim)">
+      <span><span style="color:var(--jade)">📄</span> 原生 PDF 自動解析</span>
+      <span><span style="color:#f0c45e">✍</span> 人工核對 · 已對原檔頁目視確認</span>
+      <span><span style="color:#ff9f6e">🖼</span> OCR 推定 · 低信心</span>
+    </div>
     <div class="hidden sm:block overflow-x-auto">
       <table class="w-full text-[12px] mono" id="filings-table">
         <thead>
@@ -263,7 +281,7 @@
     <ul class="detail space-y-1.5" style="color:var(--dim)">
       <li>· 股價：Yahoo Finance chart API，每日抓取，<span id="price-src">—</span>。</li>
       <li>· 申報：白宮公開財務揭露頁轉載的 OGE 278-T 原始 PDF，GitHub Actions 每月 10、25 日自動下載解析。</li>
-      <li>· 掃描影像檔：19 份 PTR 有 10 份沒有文字層、共 327 頁。先用形態學抽掉表格線再 OCR，命中頁逐頁目視核對；10 份全部完成，最舊可回溯到 2026 年 4 月。</li>
+      <li>· 掃描影像檔：19 份 PTR 有 10 份沒有文字層、共 327 頁。先用形態學抽掉表格線再 OCR，命中頁逐頁目視核對。2025 年那 6 份掃描檔（419 個日期、337 筆 purchase）也一併掃過，但其中查無 NVDA 紀錄；能逐筆核實的 NVDA 交易最早是 2026-04。</li>
       <li>· 逐月彙總：只有能取得一手或報導明確數字的月份才畫柱，其餘留白。</li>
       <li>· 原始碼與抓取紀錄：<a class="underline" style="color:var(--jade)" href="https://github.com/johnlon9999/nvda-filings-tracker">github.com/johnlon9999/nvda-filings-tracker</a></li>
     </ul>
@@ -339,11 +357,9 @@ const MONTHS = (() => {
   const priceEl = document.getElementById("card-price");
   const chgEl = document.getElementById("card-chg");
   const dateEl = document.getElementById("card-price-date");
-  const dateElM = document.getElementById("card-price-date-m");
 
   function setDate(t) {
     if (dateEl) dateEl.textContent = t;
-    if (dateElM) dateElM.textContent = t;
   }
 
   if (!P) {
@@ -361,12 +377,16 @@ const MONTHS = (() => {
 
   const fresh = document.getElementById("card-fresh");
   const freshNote = document.getElementById("card-fresh-note");
+  const upsideEl = document.getElementById("card-upside");
+  const target = 233.58;
+  const px = P ? P.last.close : 150.57;
+  if (upsideEl) upsideEl.textContent = "+" + Math.round((target / px - 1) * 100) + "% 較現價";
   if (P) {
     const days = Math.floor((Date.now() - new Date(P.generated_at).getTime()) / 86400000);
     fresh.textContent = days <= 0 ? "今日已更新" : days + " 天前抓取";
     freshNote.textContent = window.innerWidth < 640
-      ? "申報最新到 2026-08"
-      : "申報：2026-08 為最新逐筆可解析月份";
+      ? "申報最新到 2026-09"
+      : "申報：2026-09 為最新逐筆可解析月份";
     if (days >= 3) { fresh.style.color = "var(--amber)"; freshNote.textContent += " · 可能延遲"; }
   } else {
     fresh.textContent = "未連線";
@@ -425,6 +445,21 @@ document.getElementById("timeline").innerHTML = HISTORY.events.map(function (ev)
 const GRID = "rgba(255,255,255,.06)";
 const TICK = "#8b9bb4";
 
+/* 圖上小標籤：帶深色底，避免壓在曲線上讀不清 */
+function chartChip(ctx, txt, x, y, color) {
+  ctx.font = "10px ui-monospace, monospace";
+  const w = ctx.measureText(txt).width, padX = 3.5, h = 12;
+  const bx = x - padX, by = y - 9.5;
+  ctx.fillStyle = "rgba(8,11,17,.9)";
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, w + padX * 2, h + 4, 3);
+  else ctx.rect(bx, by, w + padX * 2, h + 4);
+  ctx.fill();
+  ctx.fillStyle = color;
+  ctx.fillText(txt, x, y);
+  return w + padX * 2;
+}
+
 const eventMarks = {
   id: "eventMarks",
   afterDatasetsDraw: function (chart) {
@@ -450,9 +485,56 @@ const eventMarks = {
       ctx.fillStyle = color.replace(/[\d.]+\)$/, "1)");
       ctx.fillRect(x - 2.5, area.top - 5, 5, 5);
       if (ev.date === "2026-11-23") {
-        ctx.fillStyle = "#2ee6a8";
-        const tx = x > area.right - 58 ? x - 52 : x + 6;
-        ctx.fillText("+31.5%", tx, area.top + 4);
+        const tx = x > area.right - 58 ? x - 50 : x + 6;
+        chartChip(ctx, "+31.5%", tx, area.top + 15, "#2ee6a8");
+      }
+    });
+    ctx.restore();
+  }
+};
+
+/* 公開時滯：出手日（實心）→ 實際公開日（空心） */
+const LAGS = [
+  { trade: "2026-08-21", pub: "2026-10-08", tone: "#f5b544", kind: "賣出" },
+  { trade: "2026-09-02", pub: "2026-11-19", tone: "#2ee6a8", kind: "買入" }
+];
+const lagMarks = {
+  id: "lagMarks",
+  afterDatasetsDraw: function (chart) {
+    const P = window.PRICES, area = chart.chartArea, scales = chart.scales, ctx = chart.ctx;
+    if (!P || !area) return;
+    const close = {};
+    P.series.forEach(function (r) { close[r.date] = r.close; });
+    const labels = chart.data.labels;
+    const narrow = chart.width < 620;
+    ctx.save();
+    LAGS.forEach(function (L) {
+      const i1 = labels.indexOf(L.trade), i2 = labels.indexOf(L.pub);
+      if (i1 < 0 || i2 < 0) return;
+      const x1 = scales.x.getPixelForValue(i1), y1 = scales.y.getPixelForValue(close[L.trade]);
+      const x2 = scales.x.getPixelForValue(i2), y2 = scales.y.getPixelForValue(close[L.pub]);
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = L.tone; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = L.tone;
+      ctx.beginPath(); ctx.arc(x1, y1, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = L.tone; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(x2, y2, 3.8, 0, Math.PI * 2); ctx.stroke();
+      const lbl = L.pub.slice(5).replace("-", "/");
+      ctx.font = "10px ui-monospace, monospace";
+      const lw = ctx.measureText(lbl).width;
+      let lx = x2 + 7, ly = y2 + 17;
+      if (y2 > area.bottom - 34) ly = y2 - 10;
+      ly = Math.min(ly, area.bottom - 3);
+      if (lx + lw + 4 > area.right) lx = x2 - lw - 11;
+      chartChip(ctx, lbl, lx, ly, L.tone);
+      if (!narrow) {
+        const tl = L.kind + " " + L.trade.slice(5).replace("-", "/");
+        const tlw = ctx.measureText(tl).width;
+        let tlx = x1 - tlw - 9;
+        if (tlx < area.left + 2) tlx = x1 + 9;
+        chartChip(ctx, tl, tlx, Math.max(y1 - 9, area.top + 15), "rgba(214,222,235,.95)");
       }
     });
     ctx.restore();
@@ -513,7 +595,7 @@ const eventMarks = {
         }
       }
     },
-    plugins: [eventMarks]
+    plugins: [eventMarks, lagMarks]
   });
 })();
 
@@ -542,11 +624,11 @@ const eventMarks = {
   function badge(t) {
     if (t.origin === "manual" && t.verified) {
       const pg = String(t.verified).replace("pdf_p", "");
-      return { txt: "人工核對 · 原檔 p" + pg, color: "#f0c45e" };
+      return { icon: "✍", txt: "人工核對 · 原檔 p" + pg, color: "#f0c45e" };
     }
-    if (t.origin === "ocr") return { txt: "OCR 推定 · 低信心", color: "#ff9f6e" };
-    if (t.origin === "manual") return { txt: "人工補登", color: "#f0c45e" };
-    return { txt: "自動解析", color: "#2ee6a8" };
+    if (t.origin === "ocr") return { icon: "🖼", txt: "OCR 推定 · 低信心", color: "#ff9f6e" };
+    if (t.origin === "manual") return { icon: "✎", txt: "人工補登", color: "#f0c45e" };
+    return { icon: "📄", txt: "自動解析", color: "#2ee6a8" };
   }
   function typeLabel(t) {
     return t.type === "purchase" ? "買入" : t.type === "sale" ? "賣出" : t.type;
@@ -556,7 +638,7 @@ const eventMarks = {
   });
   tbody.innerHTML = rows.map(function (t) {
     const b = badge(t);
-    const tag = '<span style="color:' + b.color + '">' + b.txt + '</span>';
+    const tag = '<span style="color:' + b.color + '">' + b.icon + " " + b.txt + '</span>';
     return "<tr style=\"border-top:1px solid var(--line)\">" +
       '<td class="py-1.5 pr-3">' + t.date + "</td>" +
       '<td class="py-1.5 pr-3">' + typeLabel(t) + "</td>" +
@@ -579,7 +661,7 @@ const eventMarks = {
         "</div>" +
         '<div class="mono text-[13px] font-semibold mt-1">' + span(t) + "</div>" +
         '<div class="flex items-baseline justify-between gap-2 mt-1">' +
-          '<span class="text-[10.5px]" style="color:' + badge(t).color + '">' + badge(t).txt + "</span>" +
+          '<span class="text-[10.5px]" style="color:' + badge(t).color + '">' + badge(t).icon + " " + badge(t).txt + "</span>" +
           '<span class="mono text-[10px]" style="color:var(--dim)">' + shortSrc(t) + "</span>" +
         "</div></div>";
     }).join("");
@@ -615,6 +697,7 @@ const eventMarks = {
 (function flowChart(){
   const byMonth = {};
   HISTORY.monthly.forEach(function (m) { byMonth[m.month] = m; });
+  let showRange = true;
 
   const mid = [], lo = [], hi = [], missing = [], colors = [];
   MONTHS.forEach(function (mo) {
@@ -648,14 +731,16 @@ const eventMarks = {
         const yMid = Math.max(area.top, Math.min(area.bottom, y.getPixelForValue(v)));
         const yLo = Math.max(area.top, Math.min(area.bottom, y.getPixelForValue(lo[i])));
         const yHi = Math.max(area.top, Math.min(area.bottom, y.getPixelForValue(hi[i])));
-        // 級距上下限：細直線 + 端點短橫
-        ctx.strokeStyle = "rgba(232,238,247,.5)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(px, yLo); ctx.lineTo(px, yHi); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(px - 3.5, yLo); ctx.lineTo(px + 3.5, yLo);
-        ctx.moveTo(px - 3.5, yHi); ctx.lineTo(px + 3.5, yHi);
-        ctx.stroke();
+        // 級距上下限：細直線 + 端點短橫（可切換）
+        if (showRange) {
+          ctx.strokeStyle = "rgba(232,238,247,.5)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(px, yLo); ctx.lineTo(px, yHi); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(px - 3.5, yLo); ctx.lineTo(px + 3.5, yLo);
+          ctx.moveTo(px - 3.5, yHi); ctx.lineTo(px + 3.5, yHi);
+          ctx.stroke();
+        }
         // 中位數柱
         ctx.fillStyle = colors[i];
         const top = Math.min(yMid, y0), h = Math.max(2, Math.abs(y0 - yMid));
@@ -665,7 +750,7 @@ const eventMarks = {
     }
   };
 
-  new Chart(document.getElementById("chartFlow"), {
+  const ch = new Chart(document.getElementById("chartFlow"), {
     type: "line",
     data: {
       labels: MONTHS,
@@ -727,6 +812,18 @@ const eventMarks = {
     },
     plugins: [drawPlugin]
   });
+
+  const tgl = document.getElementById("tglRange");
+  const capRange = document.getElementById("flowCapRange");
+  const capWarn = document.getElementById("flowCapWarn");
+  if (tgl) {
+    tgl.addEventListener("change", function () {
+      showRange = tgl.checked;
+      if (capRange) capRange.classList.toggle("hidden", !showRange);
+      if (capWarn) capWarn.classList.toggle("hidden", showRange);
+      ch.update();
+    });
+  }
 })();
 </script>
 </body>
