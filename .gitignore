@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+_test_*.pdf
+_sample_*.txt
+*.tmp

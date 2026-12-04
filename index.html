@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>川投顧 × NVDA 持股脈絡與股價監控</title>
+<meta name="description" content="2026 下半年 NVDA 股價走勢與川普帳戶持股申報事件的對照儀表板">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://fastly.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#05070d;
+    --line:rgba(148,163,184,.14);
+    --cyan:#38e0d8;
+  }
+  *{ -webkit-tap-highlight-color: transparent; }
+  html,body{ background:var(--bg); }
+  body{
+    font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    letter-spacing:.01em;
+  }
+  .tnum{ font-variant-numeric: tabular-nums; font-feature-settings:"tnum"; }
+
+  /* 背景光暈 + 網格 */
+  .bg-layer{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .bg-layer::before{
+    content:""; position:absolute; inset:-20%;
+    background:
+      radial-gradient(46rem 30rem at 12% -6%, rgba(34,211,238,.13), transparent 62%),
+      radial-gradient(40rem 26rem at 96% 4%, rgba(129,140,248,.10), transparent 60%),
+      radial-gradient(34rem 24rem at 60% 108%, rgba(52,211,153,.07), transparent 60%);
+  }
+  .bg-layer::after{
+    content:""; position:absolute; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.055) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, #000 20%, transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, #000 20%, transparent 78%);
+  }
+
+  .panel{
+    background:linear-gradient(180deg, rgba(17,24,39,.72), rgba(9,12,20,.82));
+    border:1px solid var(--line);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 24px 60px -32px rgba(0,0,0,.9);
+  }
+  .panel-hover{ transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .panel-hover:hover{ transform:translateY(-2px); border-color:rgba(56,224,216,.35); }
+
+  .glow-dot{ position:relative; display:inline-block; width:7px; height:7px; border-radius:99px; background:#34d399; }
+  .glow-dot::after{
+    content:""; position:absolute; inset:-4px; border-radius:99px;
+    background:rgba(52,211,153,.45); animation:pulse 2s ease-out infinite;
+  }
+  @keyframes pulse{ 0%{ transform:scale(.5); opacity:.85 } 100%{ transform:scale(1.9); opacity:0 } }
+
+  .chip{ display:inline-flex; align-items:center; gap:.375rem; border-radius:999px; padding:.15rem .5rem; font-size:.6875rem; line-height:1.35; }
+  .rail{ position:absolute; left:0; top:.35rem; bottom:.35rem; width:2px; border-radius:2px; }
+
+  .btn-range{
+    font-size:.6875rem; padding:.3rem .625rem; border-radius:999px;
+    border:1px solid rgba(148,163,184,.18); color:#94a3b8;
+    transition:all .18s ease;
+  }
+  .btn-range:hover{ color:#e2e8f0; border-color:rgba(56,224,216,.45); }
+  .btn-range[aria-pressed="true"]{
+    color:#04121a; background:var(--cyan); border-color:var(--cyan); font-weight:600;
+  }
+
+  #chart-wrap{ height:clamp(290px, 46vw, 460px); }
+
+  ::selection{ background:rgba(56,224,216,.28); }
+</style>
+</head>
+<body class="text-slate-300 antialiased">
+
+<div class="bg-layer"></div>
+
+<!-- ===== 頂部導覽 ===== -->
+<header class="sticky top-0 z-40 border-b border-white/5 bg-[#05070d]/80 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3">
+      <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-cyan-400/30 bg-cyan-400/10">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="#38e0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l5-6 4 3 5-8"/><path d="M17 6h4v4"/>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <p class="text-[13px] font-semibold tracking-wide text-slate-100">
+          <span>川投顧</span><span class="mx-1.5 text-slate-600">×</span><span>NVDA 持股脈絡監控</span>
+        </p>
+        <p class="text-[10px] text-slate-500"><span>H2 2026 · 申報資料與股價對照</span></p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-4">
+      <div class="hidden items-baseline gap-1.5 sm:flex">
+        <span class="tnum text-sm font-semibold text-slate-100">150.57</span>
+        <span class="tnum text-[11px] font-medium text-rose-400">−0.76%</span>
+      </div>
+      <span class="chip border border-emerald-400/25 bg-emerald-400/10 text-emerald-300">
+        <i class="glow-dot"></i><span>延遲報價</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+
+  <!-- ===== 標題區 ===== -->
+  <section class="mb-6 sm:mb-8">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="chip border border-cyan-400/25 bg-cyan-400/10 text-cyan-300"><span>追蹤標的</span><span class="text-cyan-500/70">·</span><span class="tnum">NVDA</span></span>
+      <span class="chip border border-slate-600/50 bg-slate-700/30 text-slate-400"><span>期間 2026-07-01 → 2026-12-03</span></span>
+      <span class="chip border border-amber-400/25 bg-amber-400/10 text-amber-300"><span>非官方整理</span></span>
+    </div>
+    <h1 class="mt-3 text-balance text-2xl font-bold leading-tight text-slate-50 sm:text-3xl lg:text-4xl">
+      <span>持股申報</span><span class="text-cyan-400"> × </span><span>股價</span><span class="text-cyan-400"> × </span><span>政治事件</span>
+    </h1>
+    <p class="mt-2 max-w-3xl text-[13px] leading-relaxed text-slate-400 sm:text-sm">
+      <span>把 OGE 財務申報揭露的 NVDA 買賣，疊在 2026 下半年收盤價上。圖上每一次跳空，都對得到一個日期；但金額只有級距、沒有股數與成本——這是整份儀表板的邊界。</span>
+    </p>
+  </section>
+
+  <!-- ===== 狀態卡片 ===== -->
+  <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
+
+    <!-- 卡 1：股價 -->
+    <div class="panel panel-hover rounded-2xl p-4 sm:p-5">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-medium uppercase tracking-[.14em] text-slate-500"><span>當前股價</span></p>
+        <span class="chip bg-slate-700/40 text-slate-400"><span>USD</span></span>
+      </div>
+      <div class="mt-3 flex items-end justify-between gap-3">
+        <div>
+          <p class="tnum text-3xl font-bold leading-none text-slate-50 sm:text-4xl">150.57</p>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="tnum text-xs font-semibold text-rose-400">−1.15 (−0.76%)</span>
+            <span class="text-[11px] text-slate-600">|</span>
+            <span class="text-[11px] text-slate-500">12-03 收盤</span>
+          </div>
+        </div>
+        <div class="shrink-0" aria-hidden="true">
+          <svg id="spark" viewBox="0 0 120 34" class="h-9 w-[92px] sm:w-[112px]" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-2 border-t border-white/5 pt-3">
+        <div><p class="text-[10px] text-slate-500"><span>區間高</span></p><p class="tnum text-xs font-semibold text-slate-200">239.24</p></div>
+        <div><p class="text-[10px] text-slate-500"><span>區間低</span></p><p class="tnum text-xs font-semibold text-slate-200">125.53</p></div>
+        <div><p class="text-[10px] text-slate-500"><span>距高點</span></p><p class="tnum text-xs font-semibold text-rose-400">−37.1%</p></div>
+      </div>
+    </div>
+
+    <!-- 卡 2：持股動態 -->
+    <div class="panel panel-hover rounded-2xl p-4 sm:p-5">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-medium uppercase tracking-[.14em] text-slate-500"><span>川投顧持股動態</span></p>
+        <span class="chip border border-amber-400/30 bg-amber-400/10 text-amber-300"><i class="glow-dot" style="background:#fbbf24"></i><span>監控中</span></span>
+      </div>
+      <p class="mt-3 text-lg font-bold leading-snug text-slate-50">地緣政治與國會調查焦點</p>
+      <p class="mt-1.5 text-[11.5px] leading-relaxed text-slate-400">
+        <span>帳戶由第三方經理人操作，白宮稱總統未參與決策。申報僅給金額級距，不揭露股數、成本與實際持倉。</span>
+      </p>
+      <div class="mt-3 space-y-1.5 border-t border-white/5 pt-3 text-[11.5px]">
+        <div class="flex items-center justify-between gap-2"><span class="text-slate-500"><span>持倉區間（2025 年底）</span></span><span class="tnum font-semibold text-slate-200">$13M – $58M</span></div>
+        <div class="flex items-center justify-between gap-2"><span class="text-slate-500"><span>8–9 月淨方向</span></span><span class="font-semibold text-emerald-400">淨買超</span></div>
+        <div class="flex items-center justify-between gap-2"><span class="text-slate-500"><span>12-01 新增變數</span></span><span class="font-semibold text-amber-300">政府入股構想</span></div>
+      </div>
+    </div>
+
+    <!-- 卡 3：分析師共識 -->
+    <div class="panel panel-hover rounded-2xl p-4 sm:p-5">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-medium uppercase tracking-[.14em] text-slate-500"><span>分析師市場共識</span></p>
+        <span class="chip bg-slate-700/40 text-slate-400"><span>賣方彙總</span></span>
+      </div>
+      <p class="mt-3 flex items-center gap-2 text-lg font-bold text-emerald-400">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M20 8v5h-5"/></svg>
+        <span>強烈買進</span>
+      </p>
+      <div class="mt-3 flex items-end gap-2">
+        <p class="tnum text-2xl font-bold leading-none text-slate-50">233.58</p>
+        <span class="mb-0.5 text-[10px] text-slate-500"><span>平均目標價 USD</span></span>
+      </div>
+      <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-700/60">
+        <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400" style="width:55%"></div>
+      </div>
+      <p class="mt-2 text-[11px] text-slate-500"><span>相對現價隱含 </span><span class="tnum font-semibold text-emerald-400">+55.1%</span><span> 上行空間</span></p>
+    </div>
+  </section>
+
+  <!-- ===== 圖表 ===== -->
+  <section class="panel mt-4 rounded-2xl p-4 sm:mt-5 sm:p-6">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-100 sm:text-base"><span>持股事件 × 股價走勢</span></h2>
+        <p class="mt-1 text-[11.5px] text-slate-500"><span>左軸＝收盤價（USD）　右軸＝單筆申報金額（千美元）</span></p>
+      </div>
+      <div class="flex items-center gap-1.5" role="group" aria-label="期間切換">
+        <button class="btn-range" data-range="22" aria-pressed="false"><span>1M</span></button>
+        <button class="btn-range" data-range="66" aria-pressed="false"><span>3M</span></button>
+        <button class="btn-range" data-range="999" aria-pressed="true"><span>全期間</span></button>
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
+      <span class="flex items-center gap-1.5"><i class="h-[2px] w-4 rounded bg-[#38e0d8]"></i><span class="text-slate-400">NVDA 收盤價</span></span>
+      <span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-400/80"></i><span class="text-slate-400">申報買入</span></span>
+      <span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm bg-rose-400/80"></i><span class="text-slate-400">申報賣出</span></span>
+      <span class="flex items-center gap-1.5"><i class="h-3 w-[1.5px] bg-slate-500"></i><span class="text-slate-400">事件標記</span></span>
+    </div>
+
+    <div id="chart-wrap" class="relative mt-3 w-full">
+      <canvas id="chart" role="img" aria-label="NVDA 2026 下半年收盤價與持股申報事件對照圖"></canvas>
+    </div>
+
+    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-white/5 pt-3 sm:grid-cols-4">
+      <div><p class="text-[10px] text-slate-500"><span>10/06 高點</span></p><p class="tnum text-sm font-semibold text-slate-200">239.24</p></div>
+      <div><p class="text-[10px] text-slate-500"><span>11/20 低點</span></p><p class="tnum text-sm font-semibold text-rose-400">125.53</p></div>
+      <div><p class="text-[10px] text-slate-500"><span>11/23 單日</span></p><p class="tnum text-sm font-semibold text-emerald-400">+31.48%</p></div>
+      <div><p class="text-[10px] text-slate-500"><span>自低點反彈</span></p><p class="tnum text-sm font-semibold text-slate-200">+19.9%</p></div>
+    </div>
+
+    <p class="mt-3 text-[10.5px] leading-relaxed text-slate-600">
+      <span>資料來源：同花順／公開行情（日收盤）；美國政府倫理辦公室（OGE）278 申報，經 Reuters、CNBC、CBS 報導整理。事件標記取申報月份的代表日，非精確成交日；11/23 為事件標記，非申報交易。</span>
+    </p>
+  </section>
+
+  <!-- ===== 脈絡分析 ===== -->
+  <section class="panel mt-4 rounded-2xl p-4 sm:mt-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-sm font-semibold text-slate-100 sm:text-base"><span>脈絡與股價關係</span></h2>
+      <span class="chip border border-slate-600/50 bg-slate-700/30 text-slate-400"><span>4 個關鍵節點</span></span>
+    </div>
+
+    <ol class="mt-5 space-y-6">
+
+      <!-- 1 -->
+      <li class="relative pl-5">
+        <i class="rail bg-amber-400/70"></i>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tnum chip border border-amber-400/25 bg-amber-400/10 text-amber-300"><span>2026-08-21</span></span>
+          <h3 class="text-[13px] font-semibold text-slate-100"><span>高檔區間的單筆減碼</span></h3>
+        </div>
+        <p class="mt-2 text-[12.5px] leading-relaxed text-slate-400">
+          <span>8 月申報出現一筆上限 100 萬美元的賣出，當日收 214.72。同一份申報同時顯示 8 月買入上限 160 萬美元——淨額仍是買超。</span>
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span class="chip bg-slate-700/40 text-slate-400"><span>賣出 ≤ $1.0M</span></span>
+          <span class="chip bg-slate-700/40 text-slate-400"><span>買入 ≤ $1.6M</span></span>
+          <span class="chip border border-rose-400/25 bg-rose-400/10 text-rose-300"><span>淨額：買超</span></span>
+        </div>
+      </li>
+
+      <!-- 2 -->
+      <li class="relative pl-5">
+        <i class="rail bg-emerald-400/70"></i>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tnum chip border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><span>2026-09</span></span>
+          <h3 class="text-[13px] font-semibold text-slate-100"><span>醜聞前的加碼，但不在低檔</span></h3>
+        </div>
+        <p class="mt-2 text-[12.5px] leading-relaxed text-slate-400">
+          <span>9 月買入上限 26.5 萬美元，時間點確實在風暴之前。但 9 月股價區間是 210.96–230.36，屬全年高位；10/6 見 239.24 後才轉跌。以現價 150.57 計，這批部位約 −33%。</span>
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span class="chip bg-slate-700/40 text-slate-400"><span>買入 ≤ $265K</span></span>
+          <span class="chip bg-slate-700/40 text-slate-400"><span>9 月均價 ≈ 220</span></span>
+          <span class="chip border border-amber-400/25 bg-amber-400/10 text-amber-300"><span>不是低檔建倉</span></span>
+        </div>
+      </li>
+
+      <!-- 3 -->
+      <li class="relative pl-5">
+        <i class="rail bg-cyan-400/70"></i>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tnum chip border border-cyan-400/25 bg-cyan-400/10 text-cyan-300"><span>2026-11-12 → 11-23</span></span>
+          <h3 class="text-[13px] font-semibold text-slate-100"><span>辭職、政治介入、回任</span></h3>
+        </div>
+        <p class="mt-2 text-[12.5px] leading-relaxed text-slate-400">
+          <span>11/20 探底 125.53（單日 −14.0%）。川普稱親自與董事會溝通後，黃仁勳於 11/23 回任，股價單日 +31.48% 至 165.05。以申報區間 $13M–$58M 推算，當日帳面增值約 400 萬–1,800 萬美元。</span>
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span class="chip bg-slate-700/40 text-slate-400"><span>低點 125.53</span></span>
+          <span class="chip border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><span>+31.48%</span></span>
+          <span class="chip border border-amber-400/25 bg-amber-400/10 text-amber-300"><span>增值 ≈ $4M–$18M（估算）</span></span>
+        </div>
+      </li>
+
+      <!-- 4 -->
+      <li class="relative pl-5">
+        <i class="rail bg-rose-400/70"></i>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tnum chip border border-rose-400/25 bg-rose-400/10 text-rose-300"><span>2026-12-03 → 12-04</span></span>
+          <h3 class="text-[13px] font-semibold text-slate-100"><span>聽證會與「可能撤回支持」</span></h3>
+        </div>
+        <p class="mt-2 text-[12.5px] leading-relaxed text-slate-400">
+          <span>12/3 黃仁勳赴參院銀行委員會作證，兩黨聚焦晶片流向與其私人關係；眾院 Ways and Means 與參院財政委員會另就 Section 232「抽成」安排要求保留紀錄。12/4 川普稱對黃的支持「很容易改變主意」。股價 12/2 −3.16%、12/3 −0.76%。</span>
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span class="chip bg-slate-700/40 text-slate-400"><span>參院聽證</span></span>
+          <span class="chip bg-slate-700/40 text-slate-400"><span>Section 232 抽成調查</span></span>
+          <span class="chip border border-rose-400/25 bg-rose-400/10 text-rose-300"><span>支持立場鬆動</span></span>
+        </div>
+      </li>
+    </ol>
+
+    <div class="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/[.06] p-3.5">
+      <p class="text-[11.5px] leading-relaxed text-amber-200/90">
+        <span class="font-semibold">讀圖提醒：</span><span>11/23 的 +31.48% 是一次性事件，之後 11/24 −5.86%、11/25 −3.91%、12/2 −3.16%，已回吐大部分漲幅。只截取暴漲點會高估這條持股線的績效。</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 免責 ===== -->
+  <footer class="mt-6 border-t border-white/5 pt-5">
+    <p class="text-[10.5px] leading-relaxed text-slate-600">
+      <span>本頁為公開申報與行情資料的整理與視覺化，不構成投資建議、要約或任何買賣推薦。持股金額皆為 OGE 申報的級距上限，不含股數、成交價與成本基礎，市值變動為推算值。政治人物持股由第三方經理人管理，公開資料不足以證明任何交易與政策決定之間存在因果。資料時點：2026-12-03 收盤。</span>
+    </p>
+  </footer>
+</main>
+
+<script>
+/* =========================================================
+   資料層
+   ========================================================= */
+const RAW = [
+  ["2026-07-01",197.58],["2026-07-02",194.83],["2026-07-10",210.96],["2026-07-16",207.40],
+  ["2026-07-17",202.81],["2026-07-20",203.28],["2026-07-21",207.29],["2026-07-22",212.06],
+  ["2026-07-23",208.76],["2026-07-24",206.84],["2026-07-27",196.51],["2026-07-28",197.01],
+  ["2026-07-29",190.01],["2026-07-30",195.04],["2026-07-31",200.75],
+  ["2026-08-03",206.64],["2026-08-04",211.94],["2026-08-05",219.22],["2026-08-06",218.99],
+  ["2026-08-07",223.96],["2026-08-10",217.55],["2026-08-11",217.50],["2026-08-12",224.09],
+  ["2026-08-13",225.30],["2026-08-14",225.16],["2026-08-17",225.01],["2026-08-18",219.74],
+  ["2026-08-19",217.56],["2026-08-20",216.85],["2026-08-21",214.72],["2026-08-24",208.48],
+  ["2026-08-25",213.05],["2026-08-26",209.66],["2026-08-27",227.98],["2026-08-28",217.55],
+  ["2026-08-31",220.78],
+  ["2026-09-01",217.44],["2026-09-02",224.41],["2026-09-03",228.45],["2026-09-04",230.36],
+  ["2026-09-08",225.73],["2026-09-09",223.67],["2026-09-10",218.36],["2026-09-11",218.29],
+  ["2026-09-14",210.96],["2026-09-15",212.17],["2026-09-16",213.90],["2026-09-17",219.34],
+  ["2026-09-18",222.27],["2026-09-21",227.38],["2026-09-22",228.87],["2026-09-23",225.51],
+  ["2026-09-24",224.58],["2026-09-25",225.07],["2026-09-28",228.86],["2026-09-29",227.21],
+  ["2026-09-30",228.38],
+  ["2026-10-01",230.86],["2026-10-02",233.95],["2026-10-05",238.90],["2026-10-06",239.24],
+  ["2026-10-07",237.47],["2026-10-08",230.48],["2026-10-09",229.28],["2026-10-12",226.32],
+  ["2026-10-13",228.52],["2026-10-14",221.30],["2026-10-15",217.23],["2026-10-16",214.13],
+  ["2026-10-19",217.09],["2026-10-20",216.47],["2026-10-21",221.97],["2026-10-22",212.21],
+  ["2026-10-23",210.96],["2026-10-26",216.00],["2026-10-27",217.94],["2026-10-28",215.38],
+  ["2026-10-29",213.66],["2026-10-30",204.64],
+  ["2026-11-02",202.06],["2026-11-03",206.69],["2026-11-04",200.13],["2026-11-05",181.60],
+  ["2026-11-06",186.64],["2026-11-09",178.67],["2026-11-10",168.89],["2026-11-11",173.73],
+  ["2026-11-12",166.19],["2026-11-13",162.85],["2026-11-16",156.14],["2026-11-17",155.46],
+  ["2026-11-18",150.96],["2026-11-19",145.98],["2026-11-20",125.53],["2026-11-23",165.05],
+  ["2026-11-24",155.38],["2026-11-25",149.30],["2026-11-27",150.49],["2026-11-30",152.55],
+  ["2026-12-01",156.67],["2026-12-02",151.72],["2026-12-03",150.57]
+];
+
+/* 單筆申報金額（千美元）；正=買入、負=賣出。取申報級距上限。 */
+const TRADES = { "2026-08-21": -1000, "2026-09-16": 265 };
+
+/* 事件標記 */
+const EVENTS = [
+  { date:"2026-08-21", color:"#fbbf24", short:"8/21 減碼", note:"申報賣出上限 $1.0M",       offset:8,  keepMobile:true  },
+  { date:"2026-09-16", color:"#34d399", short:"9月 加碼",  note:"申報買入上限 $265K",      offset:8,  keepMobile:false },
+  { date:"2026-11-20", color:"#f87171", short:"11/20 低點", note:"醜聞＋出口管制，探底 125.53", offset:56, keepMobile:false },
+  { date:"2026-11-23", color:"#22d3ee", short:"11/23 +31.5%", note:"黃仁勳回任，單日 +31.48%", offset:30, keepMobile:true  }
+];
+
+const MASTER = RAW.map(([d, c]) => ({ d, c, t: Object.prototype.hasOwnProperty.call(TRADES, d) ? TRADES[d] : null }));
+
+const fmtTick = (iso) => { const [, m, d] = iso.split("-"); return `${Number(m)}/${Number(d)}`; };
+
+/* =========================================================
+   走勢圖
+   ========================================================= */
+const eventPlugin = {
+  id: "eventMarks",
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea } = chart;
+    const xScale = chart.scales.x;
+    if (!xScale || !chartArea) return;
+    const wide = chart.width > 600;
+
+    EVENTS.forEach((ev) => {
+      const idx = chart.data.labels.indexOf(ev.date);
+      if (idx < 0) return;
+
+      const px = xScale.getPixelForValue(idx);
+      if (px < chartArea.left || px > chartArea.right) return;
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = ev.color + "80";
+      ctx.beginPath();
+      ctx.moveTo(px, chartArea.top);
+      ctx.lineTo(px, chartArea.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (!wide && !ev.keepMobile) { ctx.restore(); return; }
+
+      ctx.font = "600 10px Inter, system-ui, sans-serif";
+      const text = ev.short;
+      const w = ctx.measureText(text).width + 12;
+      const h = 18;
+      let bx = px - w / 2;
+      bx = Math.min(Math.max(bx, chartArea.left + 1), chartArea.right - w - 1);
+      const by = chartArea.top + ev.offset;
+
+      ctx.fillStyle = "rgba(5,7,13,.88)";
+      ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(bx, by, w, h, 5); } else { ctx.rect(bx, by, w, h); }
+      ctx.fill();
+      ctx.strokeStyle = ev.color + "70";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = ev.color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, bx + w / 2, by + h / 2 + .5);
+      ctx.restore();
+    });
+  }
+};
+
+const isNarrow = () => window.innerWidth < 640;
+
+const chart = new Chart(document.getElementById("chart"), {
+  data: {
+    labels: [],
+    datasets: [
+      {
+        type: "bar",
+        label: "申報交易（千美元）",
+        data: [],
+        yAxisID: "y1",
+        backgroundColor: [],
+        borderRadius: 3,
+        borderSkipped: false,
+        barThickness: 24,
+        maxBarThickness: 26,
+        order: 1
+      },
+      {
+        type: "line",
+        label: "NVDA 收盤價",
+        data: [],
+        yAxisID: "y",
+        borderColor: "#38e0d8",
+        borderWidth: 2,
+        tension: .22,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: "#38e0d8",
+        pointHoverBorderColor: "#05070d",
+        pointHoverBorderWidth: 2,
+        fill: true,
+        backgroundColor: (c) => {
+          const area = c.chart.chartArea;
+          if (!area) return "rgba(56,224,216,.06)";
+          const g = c.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+          g.addColorStop(0, "rgba(56,224,216,.26)");
+          g.addColorStop(1, "rgba(56,224,216,0)");
+          return g;
+        },
+        order: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 600, easing: "easeOutQuart" },
+    interaction: { mode: "index", intersect: false },
+    layout: { padding: { top: 40, right: 4, left: 0, bottom: 0 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: "rgba(8,11,19,.96)",
+        borderColor: "rgba(148,163,184,.22)",
+        borderWidth: 1,
+        titleColor: "#e2e8f0",
+        bodyColor: "#94a3b8",
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: true,
+        boxWidth: 8,
+        boxHeight: 8,
+        titleFont: { size: 11, weight: "600" },
+        bodyFont: { size: 11 },
+        filter: (item) => item.parsed.y !== null && item.parsed.y !== undefined,
+        callbacks: {
+          title: (items) => fmtTick(chart.data.labels[items[0].dataIndex]),
+          label: (ctx) => ctx.datasetIndex === 1
+            ? ` 收盤 $${ctx.parsed.y.toFixed(2)}`
+            : ` 申報 ${ctx.parsed.y > 0 ? "+" : ""}${ctx.parsed.y} 千美元`,
+          afterBody: (items) => {
+            const iso = chart.data.labels[items[0].dataIndex];
+            const ev = EVENTS.find((e) => e.date === iso);
+            return ev ? ["", ev.note] : [];
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: {
+          color: "#5b6779",
+          font: { size: 10 },
+          maxRotation: 0,
+          autoSkip: true,
+          maxTicksLimit: isNarrow() ? 5 : 9,
+          callback: function (v) { return fmtTick(this.getLabelForValue(v)); }
+        }
+      },
+      y: {
+        position: "left",
+        grid: { color: "rgba(148,163,184,.07)", drawTicks: false },
+        border: { display: false },
+        grace: "12%",
+        ticks: {
+          color: "#5b6779",
+          font: { size: 10 },
+          maxTicksLimit: isNarrow() ? 5 : 7,
+          callback: (v) => "$" + v
+        }
+      },
+      y1: {
+        position: "right",
+        display: true,
+        min: -1250,
+        max: 640,
+        grid: { display: false },
+        border: { display: false },
+        afterBuildTicks: (axis) => {
+          axis.ticks = [{ value: -1000 }, { value: 0 }, { value: 500 }];
+        },
+        ticks: {
+          color: "#6b7280",
+          font: { size: 9 },
+          maxTicksLimit: 3,
+          callback: (v) => (v > 0 ? "+" : "") + v + "K"
+        }
+      }
+    }
+  },
+  plugins: [eventPlugin]
+});
+
+/* 期間切換 */
+function render(count) {
+  const rows = MASTER.slice(-count);
+  chart.data.labels = rows.map((r) => r.d);
+  chart.data.datasets[0].data = rows.map((r) => r.t);
+  chart.data.datasets[0].backgroundColor = rows.map((r) =>
+    r.t === null ? "rgba(0,0,0,0)" : (r.t < 0 ? "rgba(248,113,113,.82)" : "rgba(52,211,153,.82)")
+  );
+  chart.data.datasets[1].data = rows.map((r) => r.c);
+  chart.update();
+}
+
+document.querySelectorAll("[data-range]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    btn.setAttribute("aria-pressed", "true");
+    render(Number(btn.dataset.range));
+  });
+});
+
+render(999);
+
+/* 窄螢幕切換時，重算右軸與刻度密度 */
+let rt;
+window.addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => {
+    const narrow = isNarrow();
+    chart.options.scales.x.ticks.maxTicksLimit = narrow ? 5 : 9;
+    chart.options.scales.y.ticks.maxTicksLimit = narrow ? 5 : 7;
+    chart.update("none");
+  }, 180);
+});
+
+/* =========================================================
+   迷你走勢線
+   ========================================================= */
+(function sparkline() {
+  const vals = MASTER.slice(-30).map((r) => r.c);
+  const svg = document.getElementById("spark");
+  if (!svg || vals.length < 2) return;
+
+  const w = 120, h = 34, pad = 3;
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max - min) || 1;
+
+  const pts = vals.map((v, i) => {
+    const x = pad + i * (w - pad * 2) / (vals.length - 1);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+
+  const up = vals[vals.length - 1] >= vals[0];
+  const color = up ? "#34d399" : "#f87171";
+  const areaPts = pts + " " + (w - pad) + "," + h + " " + pad + "," + h;
+
+  svg.innerHTML =
+    '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + color + '" stop-opacity=".28"/>' +
+      '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"/>' +
+    '</linearGradient></defs>' +
+    '<polygon points="' + areaPts + '" fill="url(#sg)"/>' +
+    '<polyline points="' + pts + '" fill="none" stroke="' + color +
+      '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
+})();
+</script>
+</body>
+</html>

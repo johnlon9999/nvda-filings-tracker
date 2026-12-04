@@ -1,0 +1,14 @@
+# OGE 278-T PDF 來源清單
+# 一行一個 URL，# 開頭為註解。
+# 新增一筆：把 OGE 公布的新 PDF 網址貼進來即可，腳本會自動去重。
+#
+# 官方索引（人工挑選 PDF 用）：
+# https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index
+
+# 已驗證：OGE 收件 2026-09-14，涵蓋 2026 年 7 月交易（37 頁）
+https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/E590116FC9631E9885258E7A002DE209/$FILE/Donald-J-Trump-09.8.2026-278T.pdf
+
+# 已驗證：OGE 收件 2026-05-13
+https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/5326D3AF5BE7C25385258DF7002DD1B7/$FILE/Trump%2C%20Donald%20J.-05.08.2026-278T.pdf
+
+# 待補：2026-08、2026-09 交易對應的 278-T PDF（從上方官方索引取得後貼上）

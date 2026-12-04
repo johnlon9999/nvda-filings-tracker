@@ -1,0 +1,87 @@
+name: update-filings
+
+on:
+  schedule:
+    # 台北時間每月 10 日、25 日 14:00（UTC 06:00）
+    - cron: "0 6 10,25 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: update-filings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安裝 poppler-utils（pdftotext）
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: 抓取並解析 OGE 278-T
+        id: fetch
+        run: |
+          python scripts/fetch_oge.py \
+            --sources data/sources.txt \
+            --out filings.json \
+            --js filings.js
+
+      - name: 有變更才提交
+        id: commit
+        run: |
+          git config user.name "filings-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add filings.json filings.js
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: 更新 OGE 申報 $(date -u +%F)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 可選：直傳 NeoCities。未設定 secret 時自動跳過。
+      # secret 名稱：NEOCITIES_USER / NEOCITIES_PASS
+      - name: 部署到 NeoCities
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          NC_USER: ${{ secrets.NEOCITIES_USER }}
+          NC_PASS: ${{ secrets.NEOCITIES_PASS }}
+        run: |
+          if [ -z "$NC_USER" ] || [ -z "$NC_PASS" ]; then
+            echo "未設定 NEOCITIES_USER / NEOCITIES_PASS，跳過自動部署"
+            exit 0
+          fi
+          curl -sS -u "$NC_USER:$NC_PASS" \
+            -F "index.html=@index.html" \
+            -F "filings.js=@filings.js" \
+            https://neocities.org/api/upload
+
+      - name: 失敗時開 Issue 通知
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `申報更新失敗 ${new Date().toISOString().slice(0,10)}`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body: [
+                '自動抓取 OGE 278-T 失敗，網站資料維持上一版，未覆蓋。',
+                '',
+                `執行紀錄：${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+                '',
+                '常見原因：OGE 改版、PDF 版面變動、NVDA 筆數異常下降。',
+                '處理方式：人工核對後再手動觸發 workflow_dispatch。'
+              ].join('\n')
+            });
