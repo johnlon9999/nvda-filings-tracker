@@ -1,7 +1,7 @@
 /* 自動產生，請勿手改。來源：OGE 278-T */
 window.FILINGS = {
   "generated_at": "2026-12-04T05:43:03Z",
-  "transaction_count": 3,
+  "transaction_count": 6,
   "sources": [
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-1.pdf",
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-2.pdf",
@@ -24,6 +24,39 @@ window.FILINGS = {
     "https://www.whitehouse.gov/wp-content/uploads/2026/11/President-Donald-J.-Trump-Periodic-Transaction-Report-11.01.26.pdf"
   ],
   "transactions": [
+    {
+      "ticker": "NVDA",
+      "date": "2026-07-17",
+      "type": "sale",
+      "seq": 122,
+      "amount_low": 1001,
+      "amount_high": 15000,
+      "source": "Donald-J-Trump-09.8.2026-278T.pdf",
+      "raw": "122              NVIDIA CORP                                                                                                                               sale                7/17/2026               No $1 001 - $15 000",
+      "origin": "manual"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-07-17",
+      "type": "sale",
+      "seq": 170,
+      "amount_low": 500001,
+      "amount_high": 1000000,
+      "source": "Donald-J-Trump-09.8.2026-278T.pdf",
+      "raw": "170              Nvidia Coll>                                                                                                                             sale              7/17/2026               No $500,001 • $1 000 000",
+      "origin": "manual"
+    },
+    {
+      "ticker": "NVDA",
+      "date": "2026-07-20",
+      "type": "purchase",
+      "seq": 1000,
+      "amount_low": 500001,
+      "amount_high": 1000000,
+      "source": "Donald-J-Trump-09.8.2026-278T.pdf",
+      "raw": "1000             NVIDIA CORP                                                                                                                              IPUrchaSO              7/20/2026               no $500,001 - $1,00",
+      "origin": "manual"
+    },
     {
       "ticker": "NVDA",
       "date": "2026-08-03",

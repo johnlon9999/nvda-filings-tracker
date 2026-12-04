@@ -61,6 +61,7 @@ def main():
     ap.add_argument("--out", default="filings.json")
     ap.add_argument("--js", default="filings.js")
     ap.add_argument("--allow-shrink", action="store_true", help="允許筆數比上次少（僅在確認下架時使用）")
+    ap.add_argument("--no-merge", action="store_true", help="不與既有 filings.json 合併（預設會保留人工核對過的舊筆）")
     ap.add_argument("--dump-nvidia", action="store_true", help="把含 nvidia 的原始行印到 log，方便修正 regex")
     args = ap.parse_args()
 
@@ -103,6 +104,29 @@ def main():
             rows.extend(got)
 
     rows = dedupe(rows)
+
+    # 與既有資料合併：掃描檔月份無法自動解析時，先前人工核對過的筆不應消失
+    prev_rows = []
+    _pre = Path(args.out)
+    if _pre.exists() and not args.no_merge:
+        try:
+            prev_rows = json.loads(_pre.read_text(encoding="utf-8")).get("transactions", [])
+        except Exception:  # noqa: BLE001
+            prev_rows = []
+
+    if prev_rows:
+        def _key(r):
+            return (r.get("date"), r.get("type"), r.get("amount_low"), r.get("amount_high"))
+
+        have = {_key(r) for r in rows}
+        carried = []
+        for r in prev_rows:
+            if _key(r) not in have:
+                r.setdefault("origin", "manual")
+                carried.append(r)
+        if carried:
+            print(f"[merge] 保留 {len(carried)} 筆既有（非本次抓取）資料", file=sys.stderr)
+            rows = dedupe(rows + carried)
 
     if not rows:
         print("[fatal] 解析結果為 0 筆，中止（不覆蓋既有資料）", file=sys.stderr)

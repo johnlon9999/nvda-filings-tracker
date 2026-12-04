@@ -37,7 +37,11 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore: 更新股價 $(date -u +%F)"
-            git push
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin HEAD:main; then break; fi
+              sleep 5
+            done
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
