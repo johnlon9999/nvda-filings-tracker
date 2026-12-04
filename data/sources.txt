@@ -1,14 +1,32 @@
-# OGE 278-T PDF 來源清單
-# 一行一個 URL，# 開頭為註解。
-# 新增一筆：把 OGE 公布的新 PDF 網址貼進來即可，腳本會自動去重。
+# 資料來源：白宮公開財務揭露頁（轉載 OGE Form 278-T 原文）
+# https://www.whitehouse.gov/disclosures/
+# 一行一個 URL，# 開頭為註解。新增一筆貼一行即可，重複會自動去重。
 #
-# 官方索引（人工挑選 PDF 用）：
-# https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index
+# 選白宮而非 OGE 的原因：OGE 站是 Lotus Domino，PDF 網址是 GUID、無法推導；
+# 白宮這頁把每份 278-T 用可預測檔名掛在 wp-content 下，且同樣是原始申報文件。
 
-# 已驗證：OGE 收件 2026-09-14，涵蓋 2026 年 7 月交易（37 頁）
-https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/E590116FC9631E9885258E7A002DE209/$FILE/Donald-J-Trump-09.8.2026-278T.pdf
+# ---- 2025 ----
+https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-1.pdf
+https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-2.pdf
+https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-3.pdf
+https://www.whitehouse.gov/wp-content/uploads/2025/09/President-Donald-J.-Trump-Periodic-Transaction-Report-9.3.25-4.pdf
+https://www.whitehouse.gov/wp-content/uploads/2025/11/President-Donald-J.-Trump-Periodic-Transaction-Report-11.14.25.pdf
+https://www.whitehouse.gov/wp-content/uploads/2025/12/President-Donald-J.-Trump-Periodic-Transaction-Report-12.18.25.pdf
 
-# 已驗證：OGE 收件 2026-05-13
-https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/5326D3AF5BE7C25385258DF7002DD1B7/$FILE/Trump%2C%20Donald%20J.-05.08.2026-278T.pdf
+# ---- 2026 ----
+https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-J.-Trump-Periodic-Transaction-Report-1.14.2026-.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-J.-Trump-Periodic-Transaction-Report-Amendment-1.14.26.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/03/President-Donald-J.-Trump-Periodic-Transaction-Report-2.26.26-1.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/03/President-Donald-J.-Trump-Periodic-Transaction-Report-2.26.26-2.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/04/President-Donald-J.-Trump-Periodic-Transaction-Report-4.20.26.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/05/President-Donald-J.-Trump-Periodic-Transaction-Report-05.08.26-1.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/05/President-Donald-J.-Trump-Periodic-Transaction-Report-05.08.26-2.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/06/President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-1.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/06/President-Donald-J.-Trump-Periodic-Transaction-Report-0.6.25.26-2.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/08/President-Donald-J.-Trump-Periodic-Transaction-Report-08.12.26.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/09/President-Donald-J.-Trump-Periodic-Transaction-Report-09.08.26.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/11/President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf
+https://www.whitehouse.gov/wp-content/uploads/2026/11/President-Donald-J.-Trump-Periodic-Transaction-Report-11.01.26.pdf
 
-# 待補：2026-08、2026-09 交易對應的 278-T PDF（從上方官方索引取得後貼上）
+# ---- 備援（OGE 原始檔，格式同上，僅在白宮檔失效時啟用）----
+# https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/E590116FC9631E9885258E7A002DE209/$FILE/Donald-J-Trump-09.8.2026-278T.pdf
