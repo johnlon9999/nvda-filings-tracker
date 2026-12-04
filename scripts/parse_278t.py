@@ -5,6 +5,10 @@ parse_278t.py — 把 OGE Form 278-T 的純文字（pdftotext -layout 輸出）�
 只用 Python 標準庫，不需要 pip install。
 輸入：一個或多個 .txt
 輸出：JSON（stdout 或 --out）
+
+實測注意：OGE 的 PDF 經 pdftotext 後，金額常出現「$1 001 - $15 000」、
+「$500,001 • $1 000 000」這種千分位被拆開、分隔符變成項目符號的狀況，
+所以金額一律用「抓所有 $ 開頭的數字串、去掉非數字」的方式處理。
 """
 
 import argparse
@@ -16,7 +20,7 @@ from datetime import datetime, timezone
 TYPE_RE = re.compile(r"\b(purchase|sale|exchange)\b", re.I)
 DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 SEQ_RE = re.compile(r"^[\s|]*(\d{1,6})\b")
-AMOUNT_RE = re.compile(r"\$\s*([\d,]+)\s*-\s*\$\s*([\d,]+)|over\s*\$\s*([\d,]+)", re.I)
+AMOUNT_TOKEN_RE = re.compile(r"\$\s*([0-9][0-9, \u00a0]*)")
 
 # 只保留我們關心的標的；要擴充直接加 key
 TARGETS = {
@@ -28,7 +32,6 @@ TARGETS = {
 SKIP_MARKERS = (
     "description",
     "notification received",
-    "page ",
     "public form",
 )
 
@@ -42,50 +45,78 @@ def match_target(line: str):
 
 
 def parse_amount(text: str):
-    """回傳 (low, high)；high 為 None 代表無上限（Over $X）。"""
-    m = AMOUNT_RE.search(text)
-    if not m:
+    """回傳 (low, high)。單一金額（Over $X）回傳 (X, None)；抓不到回 (None, None)。"""
+    vals = []
+    for m in AMOUNT_TOKEN_RE.finditer(text):
+        digits = re.sub(r"\D", "", m.group(1))
+        if digits:
+            vals.append(int(digits))
+    if not vals:
         return None, None
-    if m.group(1):
-        return int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
-    return int(m.group(3).replace(",", "")), None
+    if len(vals) == 1:
+        return vals[0], None
+    return vals[0], vals[1]
 
 
-def parse_text(text: str, source: str):
+def _try_row(line: str, source: str):
+    ticker = match_target(line)
+    if not ticker:
+        return None, "非目標標的"
+    tm = TYPE_RE.search(line)
+    dm = DATE_RE.search(line)
+    if not tm or not dm:
+        return None, "缺 type 或 date"
+    month, day, year = (int(dm.group(i)) for i in (1, 2, 3))
+    low_amt, high_amt = parse_amount(line)
+    seq = SEQ_RE.match(line)
+    return (
+        {
+            "ticker": ticker,
+            "date": f"{year:04d}-{month:02d}-{day:02d}",
+            "type": tm.group(1).lower(),
+            "seq": int(seq.group(1)) if seq else None,
+            "amount_low": low_amt,
+            "amount_high": high_amt,
+            "source": source,
+            "raw": line.strip()[:220],
+        },
+        "ok",
+    )
+
+
+def parse_text(text: str, source: str, diag=None):
+    """diag：可選 list，會收集「像 NVDA 但沒解析成功」的行，方便修正 regex。"""
     rows = []
-    for raw in text.splitlines():
+    lines = text.splitlines()
+
+    def log(reason, line):
+        if diag is not None and len(diag) < 40:
+            diag.append({"source": source, "reason": reason, "line": line.strip()[:300]})
+
+    for i, raw in enumerate(lines):
         line = raw.strip()
         if not line or len(line) < 10:
             continue
         low = line.lower()
         if any(marker in low for marker in SKIP_MARKERS):
             continue
-
-        ticker = match_target(line)
-        if not ticker:
+        if "nvidia" not in low:
             continue
 
-        tm = TYPE_RE.search(line)
-        dm = DATE_RE.search(line)
-        if not tm or not dm:
+        row, why = _try_row(line, source)
+        if row:
+            rows.append(row)
             continue
 
-        month, day, year = (int(dm.group(i)) for i in (1, 2, 3))
-        low_amt, high_amt = parse_amount(line)
-        seq = SEQ_RE.match(line)
+        # 欄位被折行：把下一行接起來再試一次
+        if i + 1 < len(lines):
+            joined = line + " " + lines[i + 1].strip()
+            row2, _ = _try_row(joined, source)
+            if row2:
+                rows.append(row2)
+                continue
 
-        rows.append(
-            {
-                "ticker": ticker,
-                "date": f"{year:04d}-{month:02d}-{day:02d}",
-                "type": tm.group(1).lower(),
-                "seq": int(seq.group(1)) if seq else None,
-                "amount_low": low_amt,
-                "amount_high": high_amt,
-                "source": source,
-                "raw": line[:220],
-            }
-        )
+        log(why, line)
     return rows
 
 
@@ -138,16 +169,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", help="pdftotext 輸出的 .txt")
     ap.add_argument("--out", help="輸出 JSON 路徑；省略則印到 stdout")
+    ap.add_argument("--diag", action="store_true", help="把未解析成功的 NVDA 行印到 stderr")
     args = ap.parse_args()
 
     all_rows = []
+    diag = []
     for path in args.files:
         try:
-            text = open(path, encoding="utf-8", errors="ignore").read()
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                text = fh.read()
         except OSError as exc:
             print(f"[warn] 讀不到 {path}: {exc}", file=sys.stderr)
             continue
-        all_rows.extend(parse_text(text, source=path))
+        all_rows.extend(parse_text(text, source=path, diag=diag))
 
     rows = dedupe(all_rows)
     payload = {
@@ -156,6 +190,11 @@ def main():
         "transactions": rows,
         "monthly": monthly(rows),
     }
+    if diag:
+        payload["unparsed_hints"] = diag
+        if args.diag:
+            for d in diag:
+                print(f"[hint] {d['reason']}: {d['line']}", file=sys.stderr)
 
     blob = json.dumps(payload, ensure_ascii=False, indent=2)
     if args.out:

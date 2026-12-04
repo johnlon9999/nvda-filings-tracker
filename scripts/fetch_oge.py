@@ -58,9 +58,10 @@ def pdf_to_text(pdf_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sources", default="data/sources.txt")
-    ap.add_argument("--out", default="site/filings.json")
-    ap.add_argument("--js", default="site/filings.js")
+    ap.add_argument("--out", default="filings.json")
+    ap.add_argument("--js", default="filings.js")
     ap.add_argument("--allow-shrink", action="store_true", help="允許筆數比上次少（僅在確認下架時使用）")
+    ap.add_argument("--dump-nvidia", action="store_true", help="把含 nvidia 的原始行印到 log，方便修正 regex")
     args = ap.parse_args()
 
     if not shutil.which("pdftotext"):
@@ -74,6 +75,7 @@ def main():
 
     rows = []
     fetched = []
+    hints = []
     with tempfile.TemporaryDirectory() as tmp:
         for i, url in enumerate(urls, 1):
             pdf = Path(tmp) / f"f{i}.pdf"
@@ -83,8 +85,17 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 print(f"[warn] 跳過 {url}：{exc}", file=sys.stderr)
                 continue
-            got = parse_text(text, source=url.rsplit("/", 1)[-1])
+            diag = []
+            got = parse_text(text, source=url.rsplit("/", 1)[-1], diag=diag)
             print(f"[ok] {url.rsplit('/', 1)[-1]} → {len(got)} 筆 NVDA", file=sys.stderr)
+            for d in diag[:20]:
+                print(f"[hint] {d['reason']}: {d['line']}", file=sys.stderr)
+            hints.extend(diag)
+            if args.dump_nvidia:
+                hits = [ln.strip()[:200] for ln in text.splitlines() if "nvidia" in ln.lower()]
+                print(f"[dump] {len(hits)} 行含 nvidia", file=sys.stderr)
+                for ln in hits[:40]:
+                    print(f"  | {ln}", file=sys.stderr)
             fetched.append(url)
             rows.extend(got)
 
@@ -115,6 +126,8 @@ def main():
         "transactions": rows,
         "monthly": monthly(rows),
     }
+    if hints:
+        payload["unparsed_hints"] = hints[:40]
     blob = json.dumps(payload, ensure_ascii=False, indent=2)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

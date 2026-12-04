@@ -33,7 +33,8 @@ jobs:
           python scripts/fetch_oge.py \
             --sources data/sources.txt \
             --out filings.json \
-            --js filings.js
+            --js filings.js \
+            --dump-nvidia
 
       - name: 有變更才提交
         id: commit
