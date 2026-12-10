@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T09:32:47Z",
+  "generated_at": "2026-12-10T22:01:56Z",
   "transaction_count": 21,
   "sources": [
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-1.pdf",
@@ -240,9 +240,7 @@
       "amount_low": 500001,
       "amount_high": 1000000,
       "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
-      "raw": "473                NVIDIA CORP                                                                                                                                      sale               8171/2026               No $500 001 -",
-      "date_garbled": "8171/2026",
-      "verified": "pdf_p16"
+      "raw": "473                NVIDIA CORP                                                                                                                                      sale               8171/2026               No $500 001 -"
     },
     {
       "ticker": "NVDA",
@@ -346,21 +344,16 @@
       "unparsed": 0
     }
   ],
-  "unparsed_hints": [],
-  "scan_status": {
-    "usable": [
-      "08.12.26",
-      "09.08.26",
-      "2.26.26-1",
-      "2.26.26-2",
-      "4.20.26",
-      "05.08.26-1",
-      "05.08.26-2",
-      "0.6.25.26-1",
-      "0.6.25.26-2",
-      "11.01.26"
-    ],
-    "method": "去表格線（形態學抽線）後 OCR，再逐頁目視核對命中列",
-    "note": "10 份掃描影像檔全部完成；命中月份為 2026-04、05、06、07、08、09"
-  }
+  "unparsed_hints": [
+    {
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
+      "reason": "缺 type 或 date",
+      "line": "326              NVIDIACORP                                                                                                                                    purd\\aso           8l10h026                Yes $1 .001 -$15.000"
+    },
+    {
+      "source": "President-Donald-J.-Trump-Periodic-Transaction-Report-09.17.26.pdf",
+      "reason": "缺 type 或 date",
+      "line": "NVIDIA CORP"
+    }
+  ]
 }
