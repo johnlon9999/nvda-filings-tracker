@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-11T11:41:26Z",
+  "generated_at": "2026-12-12T11:55:55Z",
   "symbol": "NVDA",
   "currency": "USD",
   "last": {
-    "date": "2026-12-10",
-    "close": 125.57
+    "date": "2026-12-11",
+    "close": 127.53
   },
-  "prev_close": 132.82,
-  "change": -7.25,
-  "change_pct": -5.46,
-  "count": 135,
+  "prev_close": 125.57,
+  "change": 1.96,
+  "change_pct": 1.56,
+  "count": 136,
   "series": [
     {
       "date": "2026-06-01",
@@ -550,6 +550,10 @@
     {
       "date": "2026-12-10",
       "close": 125.57
+    },
+    {
+      "date": "2026-12-11",
+      "close": 127.53
     }
   ],
   "source": "Yahoo Finance chart API（非官方，僅供參考）"
