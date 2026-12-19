@@ -1,16 +1,16 @@
 /* 自動產生，請勿手改。來源：Yahoo Finance */
 window.PRICES = {
-  "generated_at": "2026-12-18T01:39:00Z",
+  "generated_at": "2026-12-19T01:29:31Z",
   "symbol": "NVDA",
   "currency": "USD",
   "last": {
-    "date": "2026-12-16",
-    "close": 123.28
+    "date": "2026-12-17",
+    "close": 137.77
   },
-  "prev_close": 119.22,
-  "change": 4.06,
-  "change_pct": 3.41,
-  "count": 139,
+  "prev_close": 123.28,
+  "change": 14.49,
+  "change_pct": 11.75,
+  "count": 140,
   "series": [
     {
       "date": "2026-06-01",
@@ -567,6 +567,10 @@ window.PRICES = {
     {
       "date": "2026-12-16",
       "close": 123.28
+    },
+    {
+      "date": "2026-12-17",
+      "close": 137.77
     }
   ],
   "source": "Yahoo Finance chart API（非官方，僅供參考）"
