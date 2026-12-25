@@ -1,6 +1,6 @@
 /* 自動產生，請勿手改。來源：OGE 278-T */
 window.FILINGS = {
-  "generated_at": "2026-12-10T22:01:56Z",
+  "generated_at": "2026-12-25T13:09:55Z",
   "transaction_count": 21,
   "sources": [
     "https://www.whitehouse.gov/wp-content/uploads/2025/08/President-Donald-J.-Trump-Periodic-Transaction-Report-8.12.25-1.pdf",
