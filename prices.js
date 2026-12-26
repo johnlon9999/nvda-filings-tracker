@@ -1,6 +1,6 @@
 /* 自動產生，請勿手改。來源：Yahoo Finance */
 window.PRICES = {
-  "generated_at": "2026-12-25T02:41:56Z",
+  "generated_at": "2026-12-26T02:30:10Z",
   "symbol": "NVDA",
   "currency": "USD",
   "last": {
